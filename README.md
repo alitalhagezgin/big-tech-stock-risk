@@ -8,6 +8,7 @@ return, drawdowns, market sensitivity, tail risk and correlation.
 
 ![Risk vs return scatter](docs/screenshots/risk-return.png)
 ![Price, moving averages and drawdown](docs/screenshots/ticker-detail.png)
+![Cumulative return of each stock vs SPY](docs/screenshots/cumulative-return.png)
 
 ## What it does
 
