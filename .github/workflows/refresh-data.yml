@@ -1,0 +1,49 @@
+name: Refresh data
+
+on:
+  schedule:
+    - cron: "0 6 * * 1" # Mondays 06:00 UTC, after the previous week's close
+  workflow_dispatch:
+
+permissions:
+  contents: write # push the updated data
+  actions: write # start the deploy workflow
+
+concurrency:
+  group: refresh-data
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.14"
+          cache: pip
+      - run: pip install -r requirements.txt
+
+      # If the download fails this step fails, nothing is committed and the
+      # site keeps serving the last good snapshot.
+      - name: Fetch prices
+        run: python -m src.fetch
+      - name: Export JSON
+        run: python -m src.export
+      - name: Run tests
+        run: python -m pytest -q
+
+      - name: Commit and deploy if data changed
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git add data/raw web/public/data
+          if git diff --cached --quiet; then
+            echo "No data changes."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "data: weekly refresh ($(date -u +%Y-%m-%d))"
+          git push
+          gh workflow run deploy.yml --ref "${GITHUB_REF_NAME}"
