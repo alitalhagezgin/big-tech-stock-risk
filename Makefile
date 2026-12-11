@@ -17,7 +17,7 @@ test:
 	$(PY) -m pytest -q
 
 notebook:           ## re-run the notebook in place
-	$(PY) -m jupyter nbconvert --to notebook --execute --inplace notebooks/analysis.ipynb
+	$(PY) -c "import nbformat as f; from nbclient import NotebookClient as C; p='notebooks/analysis.ipynb'; nb=f.read(p, 4); C(nb, resources={'metadata': {'path': 'notebooks'}}).execute(); f.write(nb, p)"
 
 web:                ## production build of the site
 	cd web && npm ci && npm run build
