@@ -6,7 +6,6 @@ return, drawdowns, market sensitivity, tail risk and correlation.
 
 **Live demo:** https://alitalhagezgin.github.io/big-tech-stock-risk/
 
-<!-- TODO: add screenshots to docs/screenshots/ (see "Manual steps" below) -->
 ![Risk vs return scatter](docs/screenshots/risk-return.png)
 ![Price, moving averages and drawdown](docs/screenshots/ticker-detail.png)
 
