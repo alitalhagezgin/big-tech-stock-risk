@@ -17,11 +17,17 @@ import tempfile
 from datetime import datetime, timezone
 from pathlib import Path
 
+import numpy as np
 import pandas as pd
 
 from src.config import ALL_TICKERS, PRICES_CSV, PRICES_META, YEARS_OF_HISTORY
 
 log = logging.getLogger(__name__)
+
+# Yahoo recomputes dividend-adjusted history on every request, which moves old
+# prices by tiny float amounts (~1e-5 relative). Differences below this are
+# treated as noise; a real re-adjustment (a new dividend) is far larger.
+SAME_DATA_RTOL = 1e-4
 
 
 def download_prices(tickers: list[str], years: int = YEARS_OF_HISTORY) -> pd.DataFrame:
@@ -61,6 +67,14 @@ def align(prices: pd.DataFrame) -> pd.DataFrame:
     return prices[~incomplete]
 
 
+def is_same_data(old: pd.DataFrame, new: pd.DataFrame, rtol: float = SAME_DATA_RTOL) -> bool:
+    """True if ``new`` has the same dates and tickers as ``old`` and every price
+    matches to within ``rtol`` (relative), i.e. there is nothing worth saving."""
+    if not (old.index.equals(new.index) and list(old.columns) == list(new.columns)):
+        return False
+    return bool(np.allclose(new.to_numpy(float), old.to_numpy(float), rtol=rtol, atol=0.0))
+
+
 def save(prices: pd.DataFrame) -> None:
     PRICES_CSV.parent.mkdir(parents=True, exist_ok=True)
     prices.round(4).to_csv(PRICES_CSV, date_format="%Y-%m-%d")
@@ -88,6 +102,9 @@ def main() -> int:
     except Exception as exc:  # network / API failures
         log.error("download failed (%s); keeping existing %s", exc, PRICES_CSV.name)
         return 1
+    if PRICES_CSV.exists() and is_same_data(load_prices(), prices.round(4)):
+        log.info("no new data (prices match %s within rounding); files left unchanged", PRICES_CSV.name)
+        return 0
     save(prices)
     log.info(
         "saved %d rows x %d tickers (%s to %s) to %s",

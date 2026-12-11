@@ -79,7 +79,7 @@ big-tech-stock-risk/
 │   ├── fetch.py           # download, align and save prices (python -m src.fetch)
 │   ├── metrics.py         # pure metric functions
 │   └── export.py          # compute everything, write JSON for the site (python -m src.export)
-├── tests/test_metrics.py  # pytest, hand-computable cases
+├── tests/                 # pytest: metrics on hand-computable series, fetch helpers
 ├── notebooks/analysis.ipynb
 ├── data/raw/
 │   ├── prices.csv         # committed snapshot, so everything works offline
@@ -109,6 +109,8 @@ make web      # cd web && npm ci && npm run build  (output in web/dist)
 
 There is no `make` on Windows by default, so run the commands in the comments directly. `src.fetch` needs network
 access. If it fails, the committed `data/raw/prices.csv` is left untouched and `python -m src.export` still works.
+If Yahoo returns no new trading days (only rounding noise in adjusted prices), the files are also left untouched,
+so the weekly refresh commits and redeploys only when there is new data.
 
 ## Assumptions
 
