@@ -30,7 +30,20 @@ export function CumulativeChart({ summary, cumulative }: { summary: Summary; cum
   const lo = [...ALL_TICKS].reverse().find((v) => v <= minG) ?? ALL_TICKS[0];
   const hi = ALL_TICKS.find((v) => v >= maxG) ?? ALL_TICKS[ALL_TICKS.length - 1];
   const logTicks = ALL_TICKS.filter((v) => v >= lo && v <= hi);
-  const asReturn = (g: number) => `${g >= 1 ? "+" : ""}${Math.round((g - 1) * 100)}%`;
+
+  // Linear axis: round return steps (25%, 50%, 100%, 200%...) that always include 0%.
+  // Values are growth multiples, so a return R sits at 1 + R; -100% is the floor.
+  const [minR, maxR] = [minG - 1, maxG - 1];
+  const step = [0.1, 0.2, 0.25, 0.5, 1, 2, 2.5, 5, 10].find((s) => (maxR - minR) / s <= 6) ?? 10;
+  const linLo = Math.max(-1, Math.floor(minR / step) * step);
+  const linHi = Math.ceil(maxR / step) * step;
+  const linTicks: number[] = [];
+  for (let r = Math.ceil(linLo / step) * step; r <= linHi + 1e-9; r += step) linTicks.push(1 + r);
+  if (linTicks[0] - 1 > linLo + 1e-9) linTicks.unshift(1 + linLo); // label the -100% floor
+  const asReturn = (g: number) => {
+    const pctValue = Math.round((g - 1) * 100);
+    return `${pctValue > 0 ? "+" : ""}${pctValue}%`;
+  };
 
   const toggle = (s: string) =>
     setHidden((h) => {
@@ -92,8 +105,8 @@ export function CumulativeChart({ summary, cumulative }: { summary: Summary; cum
               key={log ? "log" : "linear"}
               width={64}
               scale={log ? "log" : "linear"}
-              domain={log ? [lo, hi] : [0, "auto"]}
-              ticks={log ? logTicks : undefined}
+              domain={log ? [lo, hi] : [1 + linLo, 1 + linHi]}
+              ticks={log ? logTicks : linTicks}
               allowDataOverflow={false}
               tickFormatter={asReturn}
               {...axisProps}
