@@ -4,7 +4,7 @@ How much risk did you take for the return? This project compares five years of d
 stocks (AAPL, MSFT, GOOGL, AMZN, META, NVDA, TSLA) with two benchmark ETFs, SPY and QQQ. It looks at risk-adjusted
 return, drawdowns, market sensitivity, tail risk and correlation.
 
-**Live demo:** https://YOUR-USERNAME.github.io/big-tech-stock-risk/ <!-- TODO: replace with your Pages URL -->
+**Live demo:** https://alitalhagezgin.github.io/big-tech-stock-risk/
 
 <!-- TODO: add screenshots to docs/screenshots/ (see "Manual steps" below) -->
 ![Risk vs return scatter](docs/screenshots/risk-return.png)
